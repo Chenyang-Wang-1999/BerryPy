@@ -1,0 +1,125 @@
+# BerryPy Manual
+
+## Introduction
+
+BerryPy is a python package for Berry phase, Berry curvature and Chern number calculation. 
+
+## Features
+
+1. Flexibility for user defined eigen solver
+2. Support loops in high dimensional parametric space
+3. Non-Hermitian Berry phase support
+
+##  Tutorial
+
+## User Interface
+
+### Berry Solver class (in BerrySolver.py)
+
+```python
+class BerrySolver:
+    EigenSolver
+    name: str
+    dim: int
+    speed: bool
+    modelpath: str
+    def EigenVecName(params,band) -> str: filename
+    def InnerProd(self,params1,band1,params2,band2) -> float: InnerProduct
+    def loop(self,path:np.ndarray,bands:np.ndarray,RiemannSurface = None,saveloop = True) -> float: BerryPhase
+    def Curvature(self,MeshGrids:np.ndarray,band) -> tuple: (BerryFlux, Area)
+```
+
+1. `EigenSolver` : a wrapper for user defined eigen solvers. It must have following members:
+
+   ```python
+   class EigneSolver:
+       dim: int # Dimension of parametric space
+       speed: bool # Speed of eigensolver. True for fast and False for slow
+       def filename(params,band) -> str: filename  # To save files
+       def run(params,bands,save:bool) -> tuple: (LEigVs,REigVs,EigVals)
+   ```
+
+   - `dim`: dimension of parametric space
+
+   - `run(params,bands= None,save=False)`: run solver to get eigenvalues and eigenvectors
+
+     ```python
+     LEigVs,REigVs,EigVals = EigenSolver.run(params,bands= None,save=False)
+     ```
+
+     - `LEigVs`: Column vectors of left eigenvectors. $H^\dagger u_l=E^* u_l$
+     - `REigVs`: Column vectors of right eigenvectors
+     - `save` parameter: save eigenvalues and eigenvectors as
+       `filename`+
+       - `'LEigV.csv'` for left eigenvectors
+       - `'REigV.csv'` for right eigenvectors
+       - `'EigVal.csv'` for eigenvalues
+     - `bands`: bands to solve. The lowest band is labeled by `0` `None` for all bands.
+
+   - `speed`: the speed of eigen solver compared to file IO
+     `0`for low speed, `1`for high speed
+
+   - `filename`: filename for low speed solver, which is a function of parameters and bands. Return value is the file name
+
+2. `EigenVecName`
+   Name the eigenvectors of certain parameters, same as `EigenSolver.filename`
+
+3. `InnerProd(self,params1,band1,params2,band2)`
+   Calculate the inner product of two states with (params1, band1) and (params2, band2). Inner product is defined as: 
+   $$
+   \langle u(k_1,n_1)\vert u(k_2,n_2)\rangle:=U_L(k_1,n_1)^{\dagger}U_R(k_2,n_2)
+   $$
+   Where $k_i,n_i,i=1,2$ are the parameter vectors and band No. for the two states, $U_L,U_R$ denotes the left and right eigenvectors, which are defined as:
+   $$
+   \begin{align}H^{\dagger}U_{L}&=E^*U_{L}\\HU_{R}&=EU_{R}\end{align}
+   $$
+
+   
+4. `BerryLoop`
+   
+5. `loop(self,path:np.ndarray,bands:np.ndarray,RiemannSurface = None,saveloop = True)`
+   <font color = red> (Some problem with non-Hermitian matrices, use BerryLoop)</font>Calculate Berry phase and parallel transport eigen vectors around a certain loop in parametric space
+
+   - `path`: loop path in the parametric space. 
+   $$
+     \begin{matrix}
+     x_0 &x_1 &x_2 & \cdots &x_0\\
+   y_0 &y_1 &y_2 & \cdots &y_0\\
+     z_0 &z_1 &z_2 & \cdots &z_0\\
+   \end{matrix}
+     $$
+     
+   - `bands`: The band number for Berry phase calculation
+
+     - Single band: Calculate single band Berry phase. 
+     - Multi-band<font color = red> (To be supported) </font>: Calculate Non-Abelian phase for multiband structures.
+
+   - `RiemannSurface`: For loops around non-Hermitian EPs. Set all possible bands for   
+
+   - Mathematics:
+
+     1. Mathematical principle: SVD method\
+        (Science, 2020, 370(6520): 1077)\
+
+        1. SVD: $M =W \Sigma V^\dagger$
+
+        2. Parallel transport
+           $$\Phi_{\delta}^{L}=\begin{pmatrix}\langle\phi_{1}^{L}\vert\\
+           \langle\phi_{2}^{L}\vert\\
+           \langle\phi_{3}^{L}\vert
+           \end{pmatrix},\Phi_{\delta}^{R}=\begin{pmatrix}\vert\phi_{1}^{R}\rangle & \vert\phi_{2}^{R}\rangle & \vert\phi_{3}^{R}\rangle\end{pmatrix}$$
+
+           $$M^{(\delta_{m},\delta_{m+1})}=\Phi_{\delta_{m}}^{L}\Phi_{\delta_{m+1}}^{R}=W\Sigma V^{\dagger}=W\Sigma W^{\dagger}(VW^{\dagger})^{\dagger}=QU^{\dagger}$$
+           $$\tilde{\Phi}_{\delta_{m+1}}^{R}=\Phi_{\delta_{m+1}}^{R}U$$
+
+     2. Parallel Gauge: 
+
+        1. Slow solver: make a new directory'./Parallel/', and save the parallel eigenvalues in the directory 
+        2. Fast solver: save in one file './Parallel.csv'
+
+     3. Berry Phase: 
+
+        1. After a parallel transport, the phase compared to the initial state is the Berry phase
+        2. Non-Hermitian: if the inner product is less than a threshold, a new loop is continued.
+
+6. `Curvature(self,MeshGrids:np.ndarray,band)`
