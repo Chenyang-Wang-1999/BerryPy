@@ -51,7 +51,7 @@ if __name__ == '__main__':
     ParamGrid[0, :, :] = np.sin(Theta) * np.cos(Phi)
     ParamGrid[1, :, :] = np.sin(Theta) * np.sin(Phi)
     ParamGrid[2, :, :] = np.cos(Theta)
-    Berry,Area = MySolver.Curvature(ParamGrid, [1])
+    Berry,Area = MySolver.Curvature(ParamGrid, [0])
     plt.pcolor(Berry)
     plt.show()
     print(Berry.sum() / (2 * pi))

@@ -179,10 +179,12 @@ class BerrySolver:
                         U = np.array([self.InnerProd(path[:, i], currband, path[:, 0], b) for b in RiemannSurface])
                     else:
                         U = np.array([self.InnerProd(path[:,i],currband,path[:,i+1],b) for b in RiemannSurface])
+                    if(all(U.__abs__()<0.5)):
+                        print("Warning: no match branch in the Riemann Surface! Maximal value: %.3f"%(U.__abs__().max()))
                     newindex = U.__abs__().argmax()
                     newband = RiemannSurface[newindex]
                     if(currband != newband):
-                        print("Changed at i = %d! From %d to %d."%(i,currband,U.__abs__().argmax()))
+                        print("Changed at i = %d! From %d to %d."%(i,currband,newband))
                     currband = newband
                     ExpPhase[i] = U[newindex]/abs(U[newindex])
                 if(LoopLevel == 0):
@@ -198,8 +200,10 @@ class BerrySolver:
             print("Multi-band Berry phase is not supported yet")
             return 0
 
-    def Curvature(self,MeshGrids:np.ndarray,band):
+    def Curvature(self,MeshGrids:np.ndarray,band,RiemannSurface = None):
         # calculate Berry curvature on the meshgrid
+        if(RiemannSurface == None):
+            RiemannSurface = band
         # meshgrids: (Dim, X, Y)
         Nd,Nx,Ny = MeshGrids.shape
         if(Nd != self.dim):
@@ -221,5 +225,5 @@ class BerrySolver:
                 G = np.mat([[np.dot(MeshVec1,MeshVec1),np.dot(MeshVec1,MeshVec2)],
                             [np.dot(MeshVec2,MeshVec1),np.dot(MeshVec2,MeshVec2)]])
                 Area[mx,my] = np.sqrt(LA.det(G))
-                BerryFlux[mx,my] = self.BerryLoop(ParamsPath,band,saveloop=False)
+                BerryFlux[mx,my] = self.BerryLoop(ParamsPath,band,saveloop=False,RiemannSurface=RiemannSurface)
         return (BerryFlux,Area)
