@@ -34,6 +34,13 @@ class MatrixSolver:
         else:
             # Non-Hermitian matrix eigenvalue
             EigVals,LEigVs,REigVs = LA.eig(H,left=True,right=True,homogeneous_eigvals=False)
+
+        # sort
+        Sequence = np.argsort(EigVals.real)
+        EigVals = EigVals[Sequence]
+        LEigVs = LEigVs[:,Sequence]
+        REigVs = REigVs[:,Sequence]
+
         # Normalization:
         # REigV^H * REigV = 1
         # LEigV^H * REigV = 1
