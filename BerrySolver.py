@@ -193,7 +193,7 @@ class BerrySolver:
                     All_ExpPhase = np.hstack([All_ExpPhase,ExpPhase])
                 LoopLevel += 1
             if(saveloop):
-                return -np.imag(np.cumsum(np.log(All_ExpPhase))),LoopLevel
+                return -np.imag(np.log(np.cumprod(All_ExpPhase))),LoopLevel
             else:
                 return -np.imag(np.log(np.prod(All_ExpPhase)))
         else:

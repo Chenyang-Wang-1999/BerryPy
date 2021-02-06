@@ -38,9 +38,12 @@ class MatrixSolver:
         # REigV^H * REigV = 1
         # LEigV^H * REigV = 1
         REigVProd = np.diag(np.dot(REigVs.transpose().conj(),REigVs))
-        REigVs /= np.sqrt(REigVProd)
+        s = REigVProd.shape
+        N = s[0]
         LREigVProd = np.diag(np.dot(LEigVs.transpose().conj(),REigVs))
-        LEigVs /= LREigVProd
+        for i in range(N):
+            REigVs[:,i] /= np.sqrt(REigVProd[i])
+            LEigVs[:,i] /= LREigVProd[i].conj()
 
         # slow solver: save .csv files
         if(save):
