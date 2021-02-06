@@ -38,39 +38,39 @@ if __name__ == '__main__':
     # print(EigVals)
     # print(np.dot(LEigVs.transpose().conj(),REigVs))
 
-    # MS = MatrixSolver(H_electron_in_B,True, 3, True)
-    # MS.filename = MyName
-    # # MS.run([1, 0, 0],save=True)
-    # MySolver = BS.BerrySolver(MS, 'Electron_in_magnetic', MyName, './test')
-    # Nx = 40
-    # Ny = 40
-    # theta = np.linspace(pi / 100, pi * 99 / 100, Nx)
-    # phi = np.linspace(-pi, pi, Ny)
-    # Phi, Theta = np.meshgrid(phi, theta)
-    # ParamGrid = np.zeros((3, Nx, Ny))
-    # ParamGrid[0, :, :] = np.sin(Theta) * np.cos(Phi)
-    # ParamGrid[1, :, :] = np.sin(Theta) * np.sin(Phi)
-    # ParamGrid[2, :, :] = np.cos(Theta)
-    # Berry,Area = MySolver.Curvature(ParamGrid, [1])
-    # plt.pcolor(Berry)
-    # plt.show()
-    # print(Berry.sum() / (2 * pi))
+    MS = MatrixSolver(H_electron_in_B,True, 3, True)
+    MS.filename = MyName
+    # MS.run([1, 0, 0],save=True)
+    MySolver = BS.BerrySolver(MS, 'Electron_in_magnetic', MyName, './test')
+    Nx = 40
+    Ny = 40
+    theta = np.linspace(pi / 100, pi * 99 / 100, Nx)
+    phi = np.linspace(-pi, pi, Ny)
+    Phi, Theta = np.meshgrid(phi, theta)
+    ParamGrid = np.zeros((3, Nx, Ny))
+    ParamGrid[0, :, :] = np.sin(Theta) * np.cos(Phi)
+    ParamGrid[1, :, :] = np.sin(Theta) * np.sin(Phi)
+    ParamGrid[2, :, :] = np.cos(Theta)
+    Berry,Area = MySolver.Curvature(ParamGrid, [1])
+    plt.pcolor(Berry)
+    plt.show()
+    print(Berry.sum() / (2 * pi))
 
-# Ma Guancong 2017 Science
-    N = 50
-    ms = MatrixSolver(MaScience17,True,4)
-    MaSolver = BS.BerrySolver(ms,'Ma17Science',MyName,'./test')
-    deltaA_array = np.hstack([np.linspace(-0.5,0.5,N),
-                              np.ones(N),
-                              np.linspace(0.5,-0.5,N),
-                              -np.ones(N)])
-    deltaf_array = np.hstack([np.ones(N),
-                              np.linspace(0.5,-0.5,N),
-                              -np.ones(N),
-                              np.linspace(-0.5,0.5,N)])
-    Params = np.vstack([deltaf_array,
-                        deltaA_array,
-                        np.zeros_like(deltaf_array),
-                        np.zeros_like(deltaA_array)])
-    berry = MaSolver.loop(Params,[1],RiemannSurface=[0,1,2],saveloop=False)
-    print(berry)
+# # Ma Guancong 2017 Science
+#     N = 50
+#     ms = MatrixSolver(MaScience17,True,4)
+#     MaSolver = BS.BerrySolver(ms,'Ma17Science',MyName,'./test')
+#     deltaA_array = np.hstack([np.linspace(-0.5,0.5,N),
+#                               np.ones(N),
+#                               np.linspace(0.5,-0.5,N),
+#                               -np.ones(N)])
+#     deltaf_array = np.hstack([np.ones(N),
+#                               np.linspace(0.5,-0.5,N),
+#                               -np.ones(N),
+#                               np.linspace(-0.5,0.5,N)])
+#     Params = np.vstack([deltaf_array,
+#                         deltaA_array,
+#                         np.zeros_like(deltaf_array),
+#                         np.zeros_like(deltaA_array)])
+#     berry = MaSolver.loop(Params,[1],RiemannSurface=[0,1,2],saveloop=False)
+#     print(berry)

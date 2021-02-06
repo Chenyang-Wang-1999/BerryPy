@@ -172,17 +172,19 @@ class BerrySolver:
             # Single bands
             LoopLevel = 0
             currband = bands[0]
-            while(LoopLevel == 0 or currband != bands):
+            while(LoopLevel == 0 or currband != bands[0]):
                 ExpPhase = np.zeros((N),dtype=np.complex)
                 for i in range(N):
                     if(i == N-1):
                         U = np.array([self.InnerProd(path[:, i], currband, path[:, 0], b) for b in RiemannSurface])
                     else:
                         U = np.array([self.InnerProd(path[:,i],currband,path[:,i+1],b) for b in RiemannSurface])
-                    if(currband != U.__abs__().argmax()):
+                    newindex = U.__abs__().argmax()
+                    newband = RiemannSurface[newindex]
+                    if(currband != newband):
                         print("Changed at i = %d! From %d to %d."%(i,currband,U.__abs__().argmax()))
-                    currband = U.__abs__().argmax()
-                    ExpPhase[i] = U[currband]/abs(U[currband])
+                    currband = newband
+                    ExpPhase[i] = U[newindex]/abs(U[newindex])
                 if(LoopLevel == 0):
                     All_ExpPhase = ExpPhase
                 else:
@@ -191,7 +193,7 @@ class BerrySolver:
             if(saveloop):
                 return -np.imag(np.cumsum(np.log(All_ExpPhase))),LoopLevel
             else:
-                return -np.imag(np.log(np.sum(All_ExpPhase)))
+                return -np.imag(np.log(np.prod(All_ExpPhase)))
         else:
             print("Multi-band Berry phase is not supported yet")
             return 0
@@ -219,5 +221,5 @@ class BerrySolver:
                 G = np.mat([[np.dot(MeshVec1,MeshVec1),np.dot(MeshVec1,MeshVec2)],
                             [np.dot(MeshVec2,MeshVec1),np.dot(MeshVec2,MeshVec2)]])
                 Area[mx,my] = np.sqrt(LA.det(G))
-                BerryFlux[mx,my] = self.loop(ParamsPath,band,saveloop=False)
+                BerryFlux[mx,my] = self.BerryLoop(ParamsPath,band,saveloop=False)
         return (BerryFlux,Area)
