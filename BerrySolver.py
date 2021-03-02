@@ -197,8 +197,29 @@ class BerrySolver:
             else:
                 return -np.imag(np.log(np.prod(All_ExpPhase)))
         else:
-            print("Multi-band Berry phase is not supported yet")
-            return 0
+            if (bands == RiemannSurface):
+                ExpPhase = np.zeros((N), dtype=np.complex)
+                m = bands.__len__()
+                U = np.zeros((m,m))
+                for i in range(N):
+                    # Assemble link variable matrix
+                    for j in range(m):
+                        for k in range(m):
+                            if(i == N): # Last one
+                                U[j, k] = self.InnerProd(params1=path[:, i], band1=bands[j],
+                                                         params2=path[:, 0], band2=bands[k])
+                            else:
+                                U[j,k] = self.InnerProd(params1=path[:,i],band1=bands[j],
+                                                        params2=path[:,i+1],band2=bands[k])
+                    # Calculate Berry phase
+                    ExpPhase[i] = LA.det(U)/np.abs(LA.det(U))
+                if (saveloop):
+                    return -np.imag(np.log(np.cumprod(ExpPhase)))
+                else:
+                    return -np.imag(np.log(np.prod(ExpPhase)))
+            else:
+                print("Multi-band Riemann surface is not supported yet")
+                return 0
 
     def Curvature(self,MeshGrids:np.ndarray,band,RiemannSurface = None):
         # calculate Berry curvature on the meshgrid
