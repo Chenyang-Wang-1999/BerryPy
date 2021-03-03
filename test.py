@@ -86,7 +86,9 @@ if __name__ == '__main__':
                         np.zeros_like(deltaA_array),
                         deltaf_array,
                         deltaA_array])
-    berry = MaSolver.loop(Params,[0],RiemannSurface=[0,1,2],saveloop=True)
+    berry = MaSolver.loop(Params,1,RiemannSurface=[0,1,2],saveloop=True)
+    berry2 = MaSolver.loop(Params, 0, RiemannSurface=[0, 1, 2], saveloop=True)
+    berry3 = MaSolver.loop(Params, 2, RiemannSurface=[0, 1, 2], saveloop=True)
     print(berry)
 
 # SSH model

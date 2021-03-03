@@ -64,7 +64,7 @@ class BerrySolver:
 2. `EigenVecName`
    Name the eigenvectors of certain parameters, same as `EigenSolver.filename`
 
-3. `InnerProd(self,params1,band1,params2,band2)`
+3. `InnerProd(self,params1,band1,params2,band2) -> Innerprod`
    Calculate the inner product of two states with (params1, band1) and (params2, band2). Inner product is defined as: 
    $$
    \langle u(k_1,n_1)\vert u(k_2,n_2)\rangle:=U_L(k_1,n_1)^{\dagger}U_R(k_2,n_2)
@@ -74,8 +74,38 @@ class BerrySolver:
    \begin{align}H^{\dagger}U_{L}&=E^*U_{L}\\HU_{R}&=EU_{R}\end{align}
    $$
 
+4. `BerryLoop(self,path:np.ndarray,bands:np.ndarray,RiemannSurface = None,saveloop:bool = False):`
    
-4. `BerryLoop`
+   Calculate Berry phase around the loop. 
+   
+   - `path`: loop path in the parametric space. e.g.
+   
+   $$
+     \begin{matrix}
+     x_0 &x_1 &x_2 & \cdots &x_0\\
+   y_0 &y_1 &y_2 & \cdots &y_0\\
+     z_0 &z_1 &z_2 & \cdots &z_0\\
+   \end{matrix}
+   $$
+   
+   - `bands`: The band number for Berry phase calculation
+   
+     - Single band: Calculate single band Berry phase. 
+     - Multi-band: Calculate the sum of Berry phase of all the bands specified by `bands`.
+     - <font color = red> Multi-band Riemann surface is not supported yet </font>
+   
+   - `RiemannSurface`: bands for Riemann surface
+   
+   - `saveloop`: return only total Berry phase or Berry phase at each point around the loop.
+   
+     ```python
+     if (saveloop):
+         return -np.imag(np.log(np.cumprod(ExpPhase)))
+     else:
+         return -np.imag(np.log(np.prod(ExpPhase)))
+     ```
+   
+     
    
 5. `loop(self,path:np.ndarray,bands:np.ndarray,RiemannSurface = None,saveloop = True)`
    <font color = red> (Some problem with non-Hermitian matrices, use BerryLoop)</font>Calculate Berry phase and parallel transport eigen vectors around a certain loop in parametric space
@@ -87,8 +117,8 @@ class BerrySolver:
    y_0 &y_1 &y_2 & \cdots &y_0\\
      z_0 &z_1 &z_2 & \cdots &z_0\\
    \end{matrix}
-     $$
-     
+   $$
+
    - `bands`: The band number for Berry phase calculation
 
      - Single band: Calculate single band Berry phase. 
@@ -122,4 +152,45 @@ class BerrySolver:
         1. After a parallel transport, the phase compared to the initial state is the Berry phase
         2. Non-Hermitian: if the inner product is less than a threshold, a new loop is continued.
 
-6. `Curvature(self,MeshGrids:np.ndarray,band)`
+6. `Curvature(self,MeshGrids:np.ndarray,band) -> (BerryFlux,Area)`
+   Calculate the Berry curvature on a 2D mesh grid. 
+
+   Inputs:
+
+   - `MeshGrids`: $(d,N_x,N_y)$ dimensional array. Where $d$ is the dimension of parametric space, $N_x,N_y$ are the numbers of points in $X,Y$ directions. e. g., for parametric surface in three dimensional parametric space:
+     $$
+     \begin{cases}
+     x=x(u,v)\\
+     y=y(u,v) & u,v\in[0,1]\\
+     z=z(u,v)
+     \end{cases}
+     $$
+     In this case: 
+     $$
+     \begin{align*}
+     \text{MeshGrids[0,:,:]}&=\left[\begin{matrix}
+     x(u_0,v_0) & x(u_0,v_1) & \dots &x(u_0,v_{N_y-1}) \\
+     x(u_1,v_0) & x(u_1,v_1) & \dots &x(u_1,v_{N_y-1}) \\
+     \vdots & \vdots & \ddots & \vdots \\
+     x(u_{N_x-1},v_0) & x(u_{N_x-1},v_1) & \dots & x(u_{N_x-1},v_{N_y-1})
+     \end{matrix}\right]\\
+     \text{MeshGrids[1,:,:]}&=\left[\begin{matrix}
+     y(u_0,v_0) & y(u_0,v_1) & \dots &y(u_0,v_{N_y-1}) \\
+     y(u_1,v_0) & y(u_1,v_1) & \dots &y(u_1,v_{N_y-1}) \\
+     \vdots & \vdots & \ddots & \vdots \\
+     y(u_{N_x-1},v_0) & y(u_{N_x-1},v_1) & \dots & y(u_{N_x-1},v_{N_y-1})
+     \end{matrix}\right]\\
+     \text{MeshGrids[2,:,:]}&=\left[\begin{matrix}
+     z(u_0,v_0) & z(u_0,v_1) & \dots &z(u_0,v_{N_y-1}) \\
+     z(u_1,v_0) & z(u_1,v_1) & \dots &z(u_1,v_{N_y-1}) \\
+     \vdots & \vdots & \ddots & \vdots \\
+     z(u_{N_x-1},v_0) & z(u_{N_x-1},v_1) & \dots & z(u_{N_x-1},v_{N_y-1})
+     \end{matrix}\right]
+     \end{align*}
+     $$
+
+   - `band`: bands to solve.
+
+     - Single band: calculate Berry curvature of a single band.
+     - Multi bands: calculate  the sum of Berry curvature of multi bands
+     - <font color = red> Multi-band Riemann surface is not supported yet </font>

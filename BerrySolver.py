@@ -1,6 +1,7 @@
 import numpy as np
 import os
 import datetime
+from numbers import Number
 from scipy import linalg as LA
 
 np.set_printoptions(precision=4,suppress=True)
@@ -33,8 +34,8 @@ class BerrySolver:
         curr_time = datetime.datetime.now()
         timestr = curr_time.strftime('%Y-%m-%d_%H-%M')
         self.modelpath = p + '/' + self.name + timestr
-        if (not os.path.exists(self.modelpath)):
-            os.mkdir(self.modelpath)
+        # if (not os.path.exists(self.modelpath)):
+        #     os.mkdir(self.modelpath)
 
         # set solvers
         self.EigenSolver = EigenSolver
@@ -69,18 +70,24 @@ class BerrySolver:
         shape = path.shape
         N = shape[1]        # total number of parameters
 
-        if(saveloop):
-            # make directory to save the parallel eigenvectors
-            p = self.modelpath
-            i = 0
-            while(os.path.exists('%s/Parallel%d'%(p,i))):
-                i += 1
-            currp = '%s/Parallel%d'%(p,i)
-            os.mkdir(currp)
+        # type cast
+        if (isinstance(bands, Number)):
+            bands = [bands]
 
-            # Save the loop parameters
-            np.savetxt('%s/ParamPath.csv'%(currp),path,delimiter=',')
-            np.savetxt('%s/Bands.csv'%(currp),bands,delimiter=',')
+        if(saveloop):
+            dir_index = self.SaveCsv(path,"ParamPath.csv",dirname='Parallel',auto_index=True)
+            self.SaveCsv(bands, "Bands.csv", dirname='Parallel%d'%(dir_index))
+            # # make directory to save the parallel eigenvectors
+            # p = self.modelpath
+            # i = 0
+            # while(os.path.exists('%s/Parallel%d'%(p,i))):
+            #     i += 1
+            # currp = '%s/Parallel%d'%(p,i)
+            # os.mkdir(currp)
+            #
+            # # Save the loop parameters
+            # np.savetxt('%s/ParamPath.csv'%(currp),path,delimiter=',')
+            # np.savetxt('%s/Bands.csv'%(currp),bands,delimiter=',')
 
         if(bands.__len__()==1):
         # Single band
@@ -113,8 +120,10 @@ class BerrySolver:
                             LEigenVecs = np.hstack([LEigenVecs,ul_curr])
                             REigenVecs = np.hstack([REigenVecs,ur_curr])
                     if(saveloop):
-                        np.savetxt("%s/LeftEigenVecs_Loop%d.csv"%(currp,LoopLevel),LEigenVecs,delimiter=',')
-                        np.savetxt("%s/RightEigenVecs_Loop%d.csv"%(currp,LoopLevel),REigenVecs,delimiter=',')
+                        self.SaveCsv(LEigenVecs,"LeftEigenVecs_Loop%d"%(LoopLevel),dirname='Parallel%d'%(dir_index))
+                        self.SaveCsv(REigenVecs,"RightEigenVecs_Loop%d"%(LoopLevel),dirname='Parallel%d'%(dir_index))
+                        # np.savetxt("%s/LeftEigenVecs_Loop%d.csv"%(currp,LoopLevel),LEigenVecs,delimiter=',')
+                        # np.savetxt("%s/RightEigenVecs_Loop%d.csv"%(currp,LoopLevel),REigenVecs,delimiter=',')
                     ExpBerry = np.dot(ul_curr.transpose().conj(),ur_0)
                     # Prepare for new loop
                     LoopLevel += 1
@@ -164,6 +173,10 @@ class BerrySolver:
         # Direct calculation of Berry phase around the loop
         shape = path.shape
         N = shape[1]  # total number of parameters
+
+        # type cast
+        if (isinstance(bands, Number)):
+            bands = [bands]
 
         if (RiemannSurface == None):
             RiemannSurface = bands
@@ -222,6 +235,10 @@ class BerrySolver:
                 return 0
 
     def Curvature(self,MeshGrids:np.ndarray,band,RiemannSurface = None):
+        # type cast
+        if (isinstance(band, Number)):
+            band = [band]
+
         # calculate Berry curvature on the meshgrid
         if(RiemannSurface == None):
             RiemannSurface = band
@@ -230,6 +247,7 @@ class BerrySolver:
         if(Nd != self.dim):
             print("Error! Parametric dimension does not match.")
             return 0
+
         ParamsPath = np.zeros((self.dim,5))
         BerryFlux = np.zeros((Nx-1,Ny-1))
         Area = np.zeros((Nx-1,Ny-1))
@@ -248,3 +266,34 @@ class BerrySolver:
                 Area[mx,my] = np.sqrt(LA.det(G))
                 BerryFlux[mx,my] = self.BerryLoop(ParamsPath,band,saveloop=False,RiemannSurface=RiemannSurface)
         return (BerryFlux,Area)
+
+    def SaveCsv(self,data:np.ndarray,filename: str, dirname='',auto_index=False):
+        # Save csv files
+        if(not os.path.exists(self.modelpath)):
+            os.mkdir(self.modelpath)
+        if(type(dirname) == type('')):
+            dirname = [dirname]
+
+        currdir = self.modelpath
+        for d in dirname[:-1]:
+            if(d == ''):
+                currdir = self.modelpath
+                break
+            currdir += '/' + d
+            if(not os.path.exists(currdir)):
+                os.mkdir(currdir)
+        lastdirname = dirname[-1]
+        if (auto_index):
+            i = 0
+            currdir_index = currdir + "/%s%d" % (lastdirname, i)
+            while (os.path.exists(currdir_index)):
+                i += 1
+                currdir_index = currdir + "/%s%d" % (lastdirname, i)
+            os.mkdir(currdir_index)
+            np.savetxt(currdir_index + '/' + filename, data, delimiter=',')
+            return i
+        else:
+            currdir += '/' + lastdirname
+            if (not os.path.exists(currdir)):
+                os.mkdir(currdir)
+            np.savetxt(currdir + '/' + filename, data, delimiter=',')
