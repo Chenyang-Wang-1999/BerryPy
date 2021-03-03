@@ -3,6 +3,10 @@ Calculate Berry phase and Chern number for EM waves
 
 ## ChangeLog
 
+### v1.0
+ - Optimized data saving system
+ - Fix some bugs
+
 ### v0.2
 
 - Multiband Berry phase and Chern number support
