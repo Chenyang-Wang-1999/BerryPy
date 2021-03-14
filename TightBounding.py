@@ -14,8 +14,8 @@ class TightBoundingModel:
     # [from No, to No, coupling strength]
     InterCell: list     # Inter cell coupling
     # Inter cell coupling strength
-    # [from No, to No, coupling strength, cell index(u,v,w), forward(True) or backward(False)]
-    # Forward: from (0,0,0) to (u,v,w); Backward: from (u,v,w) to (0,0,0)
+    # [from No, to No, coupling strength, cell index(u,v,w)]
+    # Direction: from (0,0,0) to (u,v,w)
     SiteNum: int        # Number of Site
     SiteCoord: list     # Coordinate of site
     def __init__(self,dim:int,SiteNum:int,LatticeVec,InCell:list = [], InterCell:list = [],
