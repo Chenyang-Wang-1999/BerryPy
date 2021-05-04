@@ -1,8 +1,8 @@
 import numpy as np
-import matplotlib.pyplot as plt
-import BerrySolver as BS
-from MatrixSolver import MatrixSolver
-from math import pi,sqrt,sin,cos
+from BerryPy import BerrySolver as BS
+from BerryPy.MatrixSolver import MatrixSolver
+from math import sqrt
+
 
 def H_electron_in_B(params):
     sigmax = np.array([[0, 1], [1, 0]])

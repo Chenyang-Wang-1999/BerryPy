@@ -1,16 +1,11 @@
 import numpy as np
 from math import cos,sin,pi,sqrt
 from cmath import exp
-from TightBounding import TightBoundingModel
-import matplotlib.pyplot as plt
-import cmath
-import MatrixSolver as MS
-import BerrySolver as BS
+from BerryPy.TightBounding import TightBoundingModel
+import BerryPy as BS
 from mpl_toolkits.mplot3d import Axes3D
 import matplotlib.pyplot as plt
 from matplotlib import cm
-import datetime
-import sys
 import multiprocessing
 from multiprocessing import freeze_support
 
@@ -119,7 +114,7 @@ def HaldaneChern(bs:BS.BerrySolver):
     Berry = bs.Curvature(ParamsGrid, 0)[0]
     return Berry
 
-def Haldane_bands(ms:MS.MatrixSolver):
+def Haldane_bands(ms:BS.MatrixSolver):
     # Band structure
     N = 99 + 4
     Gamma = [0, 0]
@@ -140,24 +135,24 @@ def Haldane_bands(ms:MS.MatrixSolver):
         E = np.zeros((2,N),dtype=complex)
     for i in range(N):
         E[:, i] = ms.run(HighSymLine[:, i])[2]
-    fig = plt.figure(1)
-    if(ms.hermitian):
-        ax1 = plt.axes()
-    else:
-        ax1 = plt.subplot(1,2,1)
-    fig.add_axes(ax1)
-    ax1.plot(kn, E.transpose().real)
-    ax1.set_xticks([0, 1, 2, 3])
-    ax1.set_xticklabels([r'$\Gamma$', 'M', 'K', r'$\Gamma$'])
-    if(not ms.hermitian):
-        ax2 = plt.subplot(1,2,2)
-        fig.add_axes(ax2)
-        ax2.plot(kn, E.transpose().imag)
-        ax2.set_xticks([0, 1, 2, 3])
-        ax2.set_xticklabels([r'$\Gamma$', 'M', 'K', r'$\Gamma$'])
-        ax2.set_title('Imag')
-        ax1.set_title('Real')
-    return fig
+    # fig = plt.figure(1)
+    # if(ms.hermitian):
+    #     ax1 = plt.axes()
+    # else:
+    #     ax1 = plt.subplot(1,2,1)
+    # fig.add_axes(ax1)
+    # ax1.plot(kn, E.transpose().real)
+    # ax1.set_xticks([0, 1, 2, 3])
+    # ax1.set_xticklabels([r'$\Gamma$', 'M', 'K', r'$\Gamma$'])
+    # if(not ms.hermitian):
+    #     ax2 = plt.subplot(1,2,2)
+    #     fig.add_axes(ax2)
+    #     ax2.plot(kn, E.transpose().imag)
+    #     ax2.set_xticks([0, 1, 2, 3])
+    #     ax2.set_xticklabels([r'$\Gamma$', 'M', 'K', r'$\Gamma$'])
+    #     ax2.set_title('Imag')
+    #     ax1.set_title('Real')
+    return E
 
 def run_all_Cherns(argin):
     t1 = 1
@@ -170,7 +165,7 @@ def run_all_Cherns(argin):
         H = Haldane_Hamiltonian(t1, t2, phi[j],M,a=1)
         # Haldane_Surface(H)
         # plt.show()
-        # ms = MS.MatrixSolver(H.get_bulk_Hamiltonian_dense,
+        # ms = BS.MatrixSolver(H.get_bulk_Hamiltonian_dense,
         #                      True,
         #                      2)
         # # fig = Haldane_bands(ms)
@@ -178,7 +173,7 @@ def run_all_Cherns(argin):
         # # # set_label('r = %.3f , M/t2 = %.3f'%(R_Grid[i,j],M_Grid[i,j]/t2))
         # # plt.show()
         #
-        ms = MS.MatrixSolver(H.get_bulk_Hamiltonian_dense,
+        ms = BS.MatrixSolver(H.get_bulk_Hamiltonian_dense,
                              True,
                              2,
                              hermitian=True)
@@ -192,34 +187,25 @@ def run_all_Cherns(argin):
     return C_Grid
 
 if __name__ == '__main__':
-    freeze_support()
-    # t1 = 1
-    # t2 = 0
-    # phi = 2*pi/3
+    # t1 = np.random.random()*20-10
+    # t2 = np.random.random()*2-1
+    # phi = np.random.random()*2-1
     # a = 1
-    # M = 0
+    # M = np.random.rand()*2-1
+    # print(t1,t2,phi,a,M)
     # H = Haldane_Hamiltonian(t1,t2,phi,M,a)
-    #
-    #
-    # for k in np.linspace(-0.5,0.5,10):
-    #     H1 = H.get_bulk_Hamiltonian([0.1,k])
-    #     k_cart = H.reciprocal2cart(np.array([0.1,k]))
-    #     H2 = hamiltonian(k_cart[0],k_cart[1],M,t1,t2,phi,a/sqrt(3))
-    #     print(H1)
-    #     print(H2)
-    #     print(np.max(np.abs(H2-H1)))
-    #     print("-----------")
-    # #
-    # # w = 1
-    # # v = 0.5
-    # # H_ssh = SSH(v,w)
-    # # for k in np.linspace(0,0.5,10):
-    # #     H1 = H_ssh.get_bulk_Hamiltonian([k])
-    # #     H2 = np.array([[0,v+w*exp(-1j*2*pi*k)],
-    # #                    [v+w*exp(1j*2*pi*k),0]])
-    # #     print(H1.todense())
-    # #     print(H2)
-    # #     print("------------------")
+    # myfun1 = lambda k: H.get_bulk_Hamiltonian_dense(k,True)
+    # ms1 = BS.MatrixSolver(myfun1,True,2,True)
+    # myfun2 = lambda k: H.get_bulk_Hamiltonian_dense(k,False)
+    # ms2 = BS.MatrixSolver(myfun2,True,2,True)
+    # E1 = Haldane_bands(ms1)
+    # E2 = Haldane_bands(ms2)
+    # diff = H.get_bulk_Hamiltonian_dense((0.5,0.3),True)-H.get_bulk_Hamiltonian_dense((0.5,0.3),False)
+    # print((E1-E2).__abs__().max())
+    # print(diff)
+
+
+
 
     t2 = 1/3
     N_Phi = int(input('N phi:'))
@@ -241,7 +227,7 @@ if __name__ == '__main__':
     H = Haldane_Hamiltonian(1,0, 0,0,
     a = 1)
 
-    ms = MS.MatrixSolver(H.get_bulk_Hamiltonian_dense,
+    ms = BS.MatrixSolver(H.get_bulk_Hamiltonian_dense,
                          True,
                          2,
                          hermitian=True)
