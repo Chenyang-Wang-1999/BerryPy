@@ -22,7 +22,8 @@ class BerrySolver:
                  EigenSolver,       # EigenSolver type
                  modelname:str,     # name of the model
                 EigenVecName=DefauleName,  # name of eigen vectors
-                 modelpath: str = None
+                 modelpath: str = None,
+                 no_time: bool = False,
                  ):
         # Create model path
         if(modelpath == None):
@@ -33,7 +34,10 @@ class BerrySolver:
         self.name = modelname
         curr_time = datetime.datetime.now()
         timestr = curr_time.strftime('%Y-%m-%d_%H-%M')
-        self.modelpath = p + '/' + self.name + timestr
+        if(no_time):
+            self.modelpath = p + '/' + self.name
+        else:
+            self.modelpath = p + '/' + self.name + timestr
         # if (not os.path.exists(self.modelpath)):
         #     os.mkdir(self.modelpath)
 
@@ -205,10 +209,13 @@ class BerrySolver:
                 else:
                     All_ExpPhase = np.hstack([All_ExpPhase,ExpPhase])
                 LoopLevel += 1
+                if(LoopLevel>10):
+                    print("Warning: loop level is over 10.")
+                    return -np.imag(np.log(np.prod(All_ExpPhase)))/LoopLevel
             if(saveloop):
                 return -np.imag(np.log(np.cumprod(All_ExpPhase))),LoopLevel
             else:
-                return -np.imag(np.log(np.prod(All_ExpPhase)))
+                return -np.imag(np.log(np.prod(All_ExpPhase)))/LoopLevel
         else:
             if (bands == RiemannSurface):
                 ExpPhase = np.zeros((N), dtype=np.complex)

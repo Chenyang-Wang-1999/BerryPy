@@ -1,10 +1,10 @@
 # main part of BerryPy
-import BerrySolver as BS
-from MatrixSolver import MatrixSolver
+from BerryPy import BerrySolver as BS
+from BerryPy.MatrixSolver import MatrixSolver
 
 # Modules for data processing, optional
 import numpy as np
-from math import sin,cos,pi,log,exp
+from math import sin,cos,pi
 
 # Figure plotting, optional
     # 2D plot
