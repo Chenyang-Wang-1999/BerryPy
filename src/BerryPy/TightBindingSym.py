@@ -1,12 +1,12 @@
-import sympy.matrices as symmat
+import sympy as sp
 from sympy import pi,I,exp,symbols
 
 
 
 class TightBoundingModelSym:
     dim: int
-    LatticeVec: symmat.Matrix  # In column vectors
-    ReciproticalVec: symmat.Matrix # In column vectors
+    LatticeVec: sp.Matrix  # In column vectors
+    ReciproticalVec: sp.Matrix # In column vectors
     InCell: list        # In cell coupling
     # In cell coupling format
     # [from No, to No, coupling strength]
@@ -19,7 +19,7 @@ class TightBoundingModelSym:
     def __init__(self,dim:int,SiteNum:int,LatticeVec,InCell:list = [], InterCell:list = [],
                  SiteCoord = None):
         self.dim = dim
-        self.LatticeVec = symmat.Matrix(LatticeVec)
+        self.LatticeVec = sp.Matrix(LatticeVec)
         self.InCell = InCell
         self.InterCell = InterCell
         self.SiteNum = SiteNum
@@ -31,23 +31,23 @@ class TightBoundingModelSym:
             print("Warning: dimension and number of lattice vectors does not match!")
             self.dim = self.LatticeVec.shape[0]
 
-    def cart2lattice(self,cart:symmat.Matrix):
+    def cart2lattice(self,cart:sp.Matrix):
         return self.ReciproticalVec.transpose()/(2*pi)*cart
 
-    def lattice2cart(self,lattice:symmat.Matrix):
+    def lattice2cart(self,lattice:sp.Matrix):
         return self.LatticeVec*lattice
 
-    def reciprocal2cart(self,reciprocal:symmat.Matrix):
+    def reciprocal2cart(self,reciprocal:sp.Matrix):
         return self.ReciproticalVec*reciprocal
 
-    def cart2reciprocal(self,cart:symmat.Matrix):
+    def cart2reciprocal(self,cart:sp.Matrix):
         return self.LatticeVec.transpose()/(2*pi)*cart
 
     def get_bulk_Hamiltonian(self):
         # get bulk Hamiltonian, dense matrix
         # k in lattice vector coordinates
         k = symbols('k_1:3')
-        Hamiltonian = symmat.SparseMatrix(self.SiteNum,self.SiteNum,
+        Hamiltonian = sp.matrices.SparseMatrix(self.SiteNum,self.SiteNum,
                                           {})
         for Item in self.InCell:
             Source = Item[0]
@@ -59,7 +59,7 @@ class TightBoundingModelSym:
                 # print(k)
                 # print(Source,Dest,i)
                 PhaseShift *= exp(-2*pi*I*(self.SiteCoord[Dest][i] - self.SiteCoord[Source][i])*k[i])
-            Hamiltonian += symmat.SparseMatrix(self.SiteNum,self.SiteNum,
+            Hamiltonian += sp.matrices.SparseMatrix(self.SiteNum,self.SiteNum,
                                                {(Item[1],Item[0]):(Item[2]*PhaseShift)})
         for Item in self.InterCell:
             Source = Item[0]
@@ -74,6 +74,6 @@ class TightBoundingModelSym:
                 PhaseShift *= exp(-2*pi*I*((CellIndex[i]
                                              + self.SiteCoord[Dest][i]
                                              - self.SiteCoord[Source][i])*k[i]))
-            Hamiltonian += symmat.SparseMatrix(self.SiteNum,self.SiteNum,
+            Hamiltonian += sp.matrices.SparseMatrix(self.SiteNum,self.SiteNum,
                                                {(Item[1],Item[0]):Item[2]*PhaseShift})
         return Hamiltonian

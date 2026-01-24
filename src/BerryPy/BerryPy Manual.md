@@ -81,7 +81,7 @@ class BerrySolver:
    - `path`: loop path in the parametric space. e.g.
    
    $$
-     \begin{matrix}
+   \begin{matrix}
      x_0 &x_1 &x_2 & \cdots &x_0\\
    y_0 &y_1 &y_2 & \cdots &y_0\\
      z_0 &z_1 &z_2 & \cdots &z_0\\
@@ -92,8 +92,7 @@ class BerrySolver:
    
      - Single band: Calculate single band Berry phase. 
      - Multi-band: Calculate the sum of Berry phase of all the bands specified by `bands`.
-     - <font color = red> Multi-band Riemann surface is not supported yet </font>
-   
+     
    - `RiemannSurface`: bands for Riemann surface
    
    - `saveloop`: return only total Berry phase or Berry phase at each point around the loop.
@@ -112,7 +111,7 @@ class BerrySolver:
 
    - `path`: loop path in the parametric space. 
    $$
-     \begin{matrix}
+   \begin{matrix}
      x_0 &x_1 &x_2 & \cdots &x_0\\
    y_0 &y_1 &y_2 & \cdots &y_0\\
      z_0 &z_1 &z_2 & \cdots &z_0\\
@@ -122,7 +121,7 @@ class BerrySolver:
    - `bands`: The band number for Berry phase calculation
 
      - Single band: Calculate single band Berry phase. 
-     - Multi-band<font color = red> (To be supported) </font>: Calculate Non-Abelian phase for multiband structures.
+     - Multi-band: Calculate Non-Abelian phase for multiband structures.
 
    - `RiemannSurface`: For loops around non-Hermitian EPs. Set all possible bands for   
 
@@ -193,4 +192,69 @@ class BerrySolver:
 
      - Single band: calculate Berry curvature of a single band.
      - Multi bands: calculate  the sum of Berry curvature of multi bands
-     - <font color = red> Multi-band Riemann surface is not supported yet </font>
+
+### MPB module
+
+```python
+class MPBSolver:
+    # Hamiltonian: function from parametric space to Hamiltonian
+    speed: bool  # Solver speed. For large matrix, speed = fast
+    dim: int  # Dimension of parametric space
+    mode: PolarMode
+    epsilon_isotropic: bool # whether epsilon is isotropic
+    mu_isotropic: bool # whether mu is isotropic
+    epsilon_diag: bool # whether epsilon is diagonal
+    mu_diag: bool # whether mu is diagonal
+    ms: ModeSolver
+    save_func = lambda fname,X:np.savetxt(fname,X,delimiter=',')
+    sqrepsilonxx: np.ndarray
+    sqrepsilonyy: np.ndarray
+    sqrepsilonzz: np.ndarray
+    sqrepsilonxy: np.ndarray
+    sqrepsilonxz: np.ndarray
+    sqrepsilonyz: np.ndarray
+    sqrmuxx: np.ndarray
+    sqrmuyy: np.ndarray
+    sqrmuzz: np.ndarray
+    sqrmuxy: np.ndarray
+    sqrmuxz: np.ndarray
+    sqrmuyz: np.ndarray
+    def __init__(self, Hamiltonian, speed, dim, mode:PolarMode,
+                 epsilon_isotropic:bool = True,
+                 epsilon_diag:bool = True,
+                 mu_isotropic:bool = True,
+                 mu_diag:bool = True)
+    
+    def filename(self, params, band) -> str: filename
+        
+    def run(self,params,bands,save:bool = True)
+    
+    def batch_run(self,params, max_band, kx,ky,kz,
+                  kxind:int = 0,
+                  kyind:int = -1,
+                  kzind:int = -1)
+    
+    def get_sqrt_constutitional(self)
+    
+    
+```
+
+MPBSolver class is a wrapper for MIT Photonic Band(MPB) to calculate eigenmodes of photonic crystals. 
+
+### Matrix solver module
+
+```python
+class MatrixSolver:
+    Hamiltonian #function from parametric space to Hamiltonian 
+    speed: bool             # Solver speed. For large matrix, speed = fast
+    dim: int                # Dimension of parametric space
+    def filename(self,params,band):
+        return ''
+    hermitian: bool
+    tridiagonal: bool
+    def run(self,params,bands= None,save:bool=False) -> (LEigV,REigV,EigVals)
+    
+```
+
+ 
+

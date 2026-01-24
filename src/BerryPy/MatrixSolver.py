@@ -2,7 +2,6 @@ import numpy as np
 from scipy import linalg as LA
 from BerryPy import BerrySolver as BS
 from math import pi
-import matplotlib.pyplot as plt
 
 
 
@@ -100,7 +99,7 @@ if __name__ == '__main__':
         Parameters[1,:] = np.sin(theta)*np.sin(Phi)
         Parameters[2,:] = np.cos(theta)
         Berry[i] = MySolver.loop(Parameters,[0],saveloop=False)
-    plt.plot(Theta,Berry/pi)
-    plt.show()
+    # plt.plot(Theta,Berry/pi)
+    # plt.show()
 
 #

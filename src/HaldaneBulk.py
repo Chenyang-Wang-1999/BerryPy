@@ -1,7 +1,7 @@
 import numpy as np
 from math import cos,sin,pi,sqrt
 from cmath import exp
-from BerryPy.TightBounding import TightBoundingModel
+from BerryPy.TightBinding import TightBindingModel
 import BerryPy as BS
 from mpl_toolkits.mplot3d import Axes3D
 import matplotlib.pyplot as plt
@@ -22,7 +22,7 @@ from multiprocessing import freeze_support
 #
 # sys.stdout = Logger()
 
-def Haldane_Surface(H:TightBoundingModel):
+def Haldane_Surface(H:TightBindingModel):
     N_grid = 20
     k2, k1 = np.meshgrid(np.linspace(-0.5, 0.5, N_grid), np.linspace(-0.5, 0.5, N_grid))
     hx = np.zeros_like(k1)
@@ -58,7 +58,7 @@ def Haldane_Hamiltonian(t1,t2,phi,M=0,a = 1/sqrt(3)):
     a2 = [a*cos(pi/3),a*sin(pi/3)]
     Lattice = np.array([a1,a2]).transpose()
     # Nearest
-    InCell = [[0,0,M],
+    IntraCell = [[0,0,M],
               [1,1,-M],
               [0,1,t1],
               [1,0,t1]]
@@ -66,12 +66,12 @@ def Haldane_Hamiltonian(t1,t2,phi,M=0,a = 1/sqrt(3)):
                  [0,1,t1,(0,-1)],
                  [1,0,t1,(0,1)],
                  [1,0,t1,(-1,1)],
-                 # [1,1,t2*exp(1j*phi),(1,0)],
-                 # [1,1,t2*exp(1j*phi),(-1,1)],
-                 # [1,1,t2*exp(1j*phi),(0,-1)],
-                 # [1, 1, t2 * exp(-1j * phi), (-1, 0)],
-                 # [1, 1, t2 * exp(-1j * phi), (0, 1)],
-                 # [1, 1, t2 * exp(-1j * phi), (1, -1)],
+                 [1,1,t2*exp(1j*phi),(1,0)],
+                 [1,1,t2*exp(1j*phi),(-1,1)],
+                 [1,1,t2*exp(1j*phi),(0,-1)],
+                 [1, 1, t2 * exp(-1j * phi), (-1, 0)],
+                 [1, 1, t2 * exp(-1j * phi), (0, 1)],
+                 [1, 1, t2 * exp(-1j * phi), (1, -1)],
 
                  [0, 0, t2 * exp(1j * phi), (-1, 0)],
                  [0, 0, t2 * exp(1j * phi), (0, 1)],
@@ -80,7 +80,7 @@ def Haldane_Hamiltonian(t1,t2,phi,M=0,a = 1/sqrt(3)):
                  [0, 0, t2 * exp(-1j * phi), (-1, 1)],
                  [0, 0, t2 * exp(-1j * phi), (0, -1)]
                  ]
-    Haldane = TightBoundingModel(2,2,Lattice,InCell,InterCell)
+    Haldane = TightBindingModel(2,2,Lattice,IntraCell,InterCell)
     SiteCoord0 = np.array([0,0])
     SiteCoord1 = Haldane.cart2lattice(np.array([0,a/sqrt(3)]))
     Haldane.SiteCoord = [SiteCoord0,SiteCoord1]
@@ -90,7 +90,33 @@ def Haldane_bulk_Hamiltonian(k,t1,t2,phi,M,a):
     Haldane = Haldane_Hamiltonian(t1,t2,phi,M,a)
     return Haldane.get_bulk_Hamiltonian(k).todense()
 
+def Haldane_model_supercell(h0:TightBindingModel):
+    N = 3
+    coord_list = [(0,j) for j in range(N)]
+    new_lattice_vec = np.array(
+        [[1, 0],
+         [0, N]]
+        , dtype=int
+    )
+    h_super = h0.get_supercell(coord_list, new_lattice_vec)
+    h_super.print_all_coordinates("data/h_super.txt")
+    h_super_1d = h_super.truncate(1)
+    h_super_1d.print_all_coordinates("data/h_super_1d.txt")
+    E, beta = h_super_1d.get_GBZ(N_phi=50, N_process=1)
 
+    rect_coord = [(1,-1), (0,0), (0,1)]
+    rect_lattice_vec = np.array(
+        [[1, -1], 
+         [0, 2]]
+    )
+    h_rect = h0.get_supercell_and_eliminate(CoordList=rect_coord,
+                                            NewLatticeVec=rect_lattice_vec,
+                                            eliminate=[((1,-1),0),((0,1),1)])
+    # h_super = h_rect.get_supercell()
+    
+    # plt.plot(np.real(beta), np.imag(beta), '.')
+    # plt.show()
+    
 
 def SSH(v,w):
     dim = 1
@@ -205,34 +231,36 @@ if __name__ == '__main__':
     # print(diff)
 
 
-
-
+    t1 = 1
     t2 = 1/3
-    N_Phi = int(input('N phi:'))
-    N_M = int(input('N M'))
-    n_process = int(input('N process:'))
-    M = np.linspace(-3*sqrt(3),3*sqrt(3),N_M)*t2
-    Phi_Grid, M_Grid = np.meshgrid(np.linspace(-pi,pi,N_Phi),M)
-    parainputs = [(m,t2,N_Phi) for m in M]
-    pool = multiprocessing.Pool(processes=n_process)
-    C_list = pool.map(run_all_Cherns,parainputs)
-    C_Grid = np.vstack(C_list)
-    # parafun(0.5)
-    pcl = plt.pcolor(Phi_Grid / pi, M_Grid, C_Grid,cmap='seismic_r',
-                     vmin=-C_Grid.__abs__().max(),vmax=C_Grid.__abs__().max())
-    plt.xlabel(r'$\phi (\pi)$')
-    plt.ylabel(r'$M/t_2$')
-    plt.colorbar(pcl)
-    plt.show()
-    H = Haldane_Hamiltonian(1,0, 0,0,
-    a = 1)
+    phi = pi/2
+    h0 = Haldane_Hamiltonian(t1, t2, phi)
+    Haldane_model_supercell(h0)
 
-    ms = BS.MatrixSolver(H.get_bulk_Hamiltonian_dense,
-                         True,
-                         2,
-                         hermitian=True)
-    bs = BS.BerrySolver(ms, "OpticalCouplingHaldaneModel_t2%.3f" % (t2),
-                        no_time=True)
-    bs.SaveCsv(C_Grid, 'Chern_Grid.csv')
-    bs.SaveCsv(M_Grid, 'M_Grid.csv')
-    bs.SaveCsv(Phi_Grid,"Phi_Grid.csv")
+
+    # n_process = int(input('N process:'))
+    # M = np.linspace(-3*sqrt(3),3*sqrt(3),N_M)*t2
+    # Phi_Grid, M_Grid = np.meshgrid(np.linspace(-pi,pi,N_Phi),M)
+    # parainputs = [(m,t2,N_Phi) for m in M]
+    # pool = multiprocessing.Pool(processes=n_process)
+    # C_list = pool.map(run_all_Cherns,parainputs)
+    # C_Grid = np.vstack(C_list)
+    # # parafun(0.5)
+    # pcl = plt.pcolor(Phi_Grid / pi, M_Grid, C_Grid,cmap='seismic_r',
+    #                  vmin=-C_Grid.__abs__().max(),vmax=C_Grid.__abs__().max())
+    # plt.xlabel(r'$\phi (\pi)$')
+    # plt.ylabel(r'$M/t_2$')
+    # plt.colorbar(pcl)
+    # plt.show()
+    # H = Haldane_Hamiltonian(1,0, 0,0,
+    # a = 1)
+
+    # ms = BS.MatrixSolver(H.get_bulk_Hamiltonian_dense,
+    #                      True,
+    #                      2,
+    #                      hermitian=True)
+    # bs = BS.BerrySolver(ms, "OpticalCouplingHaldaneModel_t2%.3f" % (t2),
+    #                     no_time=True)
+    # bs.SaveCsv(C_Grid, 'Chern_Grid.csv')
+    # bs.SaveCsv(M_Grid, 'M_Grid.csv')
+    # bs.SaveCsv(Phi_Grid,"Phi_Grid.csv")

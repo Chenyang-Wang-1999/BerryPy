@@ -45,8 +45,9 @@ class BerrySolver:
         self.EigenSolver = EigenSolver
         self.speed = EigenSolver.speed
         self.dim = EigenSolver.dim
-        self.EigenVecName = lambda params, band: self.modelpath + '/' + EigenVecName(params, band)
+        self.EigenVecName = EigenVecName
         self.EigenSolver.filename = self.EigenVecName
+        self.EigenSolver.save_func = lambda fname,X:self.SaveCsv(X,fname)
 
 
     def InnerProd(self,params1,band1,params2,band2):
@@ -58,12 +59,13 @@ class BerrySolver:
             CwiseProd = LEigVs1[:,band1].conj()*REigVs2[:,band2]
             return CwiseProd.sum()
         else:           # slow solvers
-            Filename1 = self.EigenVecName(params1,band1)
-            Filename2 = self.EigenVecName(params2,band2)
+            Filename1 = self.modelpath + '/' + self.EigenVecName(params1,band1)
+            Filename2 = self.modelpath + '/' + self.EigenVecName(params2,band2)
+            # print(Filename1 + 'LEigV.csv')
             if(not os.path.exists(Filename1 + 'LEigV.csv')):
-                self.EigenSolver.run(params1,save= True)
+                self.EigenSolver.run(params1, [band1,band2],save= True)
             if(not os.path.exists(Filename2 + 'REigV.csv')):
-                self.EigenSolver.run(params2,save= True)
+                self.EigenSolver.run(params2, [band1,band2],save= True)
             LEigv1 = np.loadtxt(Filename1 + 'LEigV.csv',dtype=np.complex,delimiter=',')
             REigv2 = np.loadtxt(Filename2 + 'REigV.csv',dtype=np.complex,delimiter=',')
             CwiseProd = LEigv1.conj()*REigv2

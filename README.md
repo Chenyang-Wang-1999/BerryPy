@@ -3,6 +3,15 @@ Calculate Berry phase and Chern number for EM waves
 
 ## ChangeLog
 
+### v3.x
+
+- Add mpb module for photonic crystals
+- Add GBZ
+
+### v2.x
+
+- Add tight-bounding module
+
 ### v1.0
  - Optimized data saving system
  - Fix some bugs
