@@ -1,4 +1,7 @@
-from BerryPy import TightBounding as TB
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
+from BerryPy import TightBinding as TB
 import numpy as np
 from math import pi,sin,cos,sqrt
 from cmath import exp
@@ -33,7 +36,7 @@ def Haldane_Hamiltonian(t1,t2,phi,M=0,a = 1):
                  [0, 0, t2 * exp(-1j * phi), (-1, 1)],
                  [0, 0, t2 * exp(-1j * phi), (0, -1)]
                  ]
-    Haldane = TB.TightBoundingModel(2,2,Lattice,InCell,InterCell)
+    Haldane = TB.TightBindingModel(2,2,Lattice,InCell,InterCell)
     SiteCoord0 = np.array([0,0])
     SiteCoord1 = Haldane.cart2lattice(np.array([0,a/sqrt(3)]))
     Haldane.SiteCoord = [SiteCoord0,SiteCoord1]

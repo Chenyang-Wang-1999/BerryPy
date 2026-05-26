@@ -4,6 +4,9 @@ date:          2025-11-30 23:13:57
 Copyright © Department of Physics, Tsinghua University. All rights reserved
 '''
 
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
 import numpy as np
 import BerryPy.TightBinding as tb
 from math import sin, cos, sqrt, pi

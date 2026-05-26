@@ -228,10 +228,10 @@ class TightBindingModel:
     dim: int
     LatticeVec: np.ndarray  # In column vectors
     ReciproticalVec: np.ndarray # In column vectors
-    InCell: list        # In cell coupling
+    InCell: list        # Intra-cell coupling
     # In cell coupling format
     # [from No, to No, coupling strength]
-    InterCell: list     # Inter cell coupling
+    InterCell: list     # Inter-cell coupling
     # Inter cell coupling strength
     # [from No, to No, coupling strength, cell index(u,v,w)]
     # Direction: from (0,0,0) to (u,v,w)
@@ -288,7 +288,7 @@ class TightBindingModel:
         return self.get_bulk_Hamiltonian_complex(beta)
     
     def get_bulk_Hamiltonian_old(self,k,subcell_coord:bool = False):
-        # get bulk Hamiltonian, dense matrix
+        # get bulk Hamiltonian, old api
         # k in lattice vector coordinates
         I = []
         J = []
@@ -563,7 +563,7 @@ class TightBindingModel:
 
     def get_GBZ(self, N_phi:int = 50,N_process = 1):
         '''
-            get_GBZ(N_phi:int = 50, N_process = 1) -> (E, beta)
+            get_GBZ(N_phi:int = 50, N_process = 1) -> (flag, E, beta)
         '''
         # check HAVE_PHCPY
         if(not HAVE_PHCPY):
@@ -842,79 +842,6 @@ class TightBindingModel:
             print("Annihilation: %d, Creation: %d, Interaction: %.2f + %.2fi, to lattice %s"\
                   %(item[0],item[1],item[2].real,item[2].imag,LatticeStr),file=fp)
         fp.close()
-        
-    # def plot_lattice(self,Data = None, ShowCoupling = False, cmap = None):
-    #     # plot 2D lattice or 3D lattice
-    #     fig = plt.figure()
-    #     Coords = [[self.SiteCoord[i][j] for i in range(self.SiteNum)] for j in range(self.dim)]
-    #     Coords = self.lattice2cart(np.array(Coords))
-    #     N_from = []
-    #     N_to = []
-    #     InnerText = []
-    #     for item in self.InCell:
-    #         if(item[0]!=item[1]):
-    #             N_from.append(item[0])
-    #             N_to.append(item[1])
-    #             if(ShowCoupling):
-    #                 if(item[2].type == complex):
-    #                     InnerText.append("%.1f%+.1fi"%(item[2].real,item[2].imag))
-    #                 else:
-    #                     InnerText.append("%.1f"%(item[2]))
-    #     InnerFromCoords = Coords[:,N_from]
-    #     InnerDVec = Coords[:,N_to] - Coords[:,N_from]
-    #
-    #     N_from = []
-    #     N_to = []
-    #     OuterText = []
-    #     NextLatticeVec = np.zeros((self.dim,self.InterCell.__len__()),dtype=float)
-    #     for i,item in enumerate(self.InterCell):
-    #         NextCell = np.array(item[3])
-    #         NextLatticeVec[:,i] = self.lattice2cart(NextCell)
-    #         N_from.append(item[0])
-    #         N_to.append(item[1])
-    #         if(ShowCoupling):
-    #             if (item[2].type == complex):
-    #                 OuterText.append("%.1f%+.1fi" % (item[2].real, item[2].imag))
-    #             else:
-    #                 OuterText.append("%.1f" % (item[2]))
-    #     OuterFromCoords = Coords[:,N_from]
-    #     OuterDVec = (Coords[:,N_to] + NextLatticeVec - Coords[:,N_from])
-    #     if(self.dim == 1):
-    #         ax = fig.gca()
-    #         if(type(Data) == type(None)):
-    #             ax.scatter(Coords[0,:],np.zeros_like(Coords[0,:]),marker='o')
-    #         else:
-    #             sca = ax.scatter(Coords,np.zeros_like(Coords),s=200,marker='o',c = Data,cmap=cmap)
-    #             plt.colorbar(sca)
-    #         ax.quiver(InnerFromCoords[0,:], np.zeros_like(InnerFromCoords[0,:]),
-    #                   InnerDVec[0,:],np.zeros_like(InnerDVec[0,:]),
-    #                   scale=1, linewidth=0.1, angles='xy', scale_units='xy')
-    #         if(ShowCoupling):
-    #             ax.quiver(OuterFromCoords[0, :], np.zeros_like(OuterFromCoords[0, :]),
-    #                       OuterDVec[0, :], np.zeros_like(OuterDVec[0, :]),
-    #                       scale=1, linewidth=0.05, angles='xy', scale_units='xy')
-    #         plt.axis('equal')
-    #         return fig
-    #     elif(self.dim == 2):
-    #         ax = fig.gca()
-    #         if(type(Data) == type(None)):
-    #             ax.scatter(Coords[0,:],Coords[1,:],marker='o')
-    #         else:
-    #             sca = ax.scatter(Coords[0,:],Coords[1,:],s=200,marker='o',c=Data,cmap=cmap)
-    #             plt.colorbar(sca)
-    #         ax.quiver(InnerFromCoords[0,:],InnerFromCoords[1,:],
-    #                   InnerDVec[0,:],InnerDVec[1,:],
-    #                   scale=1, linewidth=0.1,color='k', angles='xy', scale_units='xy')
-    #         if(ShowCoupling):
-    #             ax.quiver(OuterFromCoords[0,:],OuterFromCoords[1,:],
-    #                       OuterDVec[0,:],OuterDVec[1,:],
-    #                       scale=1, linewidth=0.1,color='r', angles='xy', scale_units='xy')
-    #         plt.axis('equal')
-    #         return fig
-    #     elif(self.dim == 3):
-    #         raise Exception("Not support yet!")
-    #     else:
-    #         raise ValueError("Dimension error!")
 
     def add_coupling_term(self,term:list):
         if(term.__len__() == 3):
@@ -1066,12 +993,6 @@ class TightBindingModel:
         else:
             self.__init__(dim=dim, SiteNum=SiteNum, LatticeVec=LatticeVec,
                           InCell=InCell, InterCell=InterCell)
-        # print(dim)
-        # print(SiteNum)
-        # print(SiteCoord)
-        # print(LatticeVec)
-        # print(InCell)
-        # print(InterCell)
 
     def generate_OBC_bulk(self, Coords:list):
         # Generate an array of points for bulk Hamiltonian

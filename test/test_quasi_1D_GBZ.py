@@ -7,6 +7,9 @@ Test quasi-1D GBZ calculation
 Example from 2D_skin_effect/puncture-calculation/HN-model.py
 '''
 
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
 import numpy as np
 from BerryPy import TightBinding as tb
 import matplotlib.pyplot as plt

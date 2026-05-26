@@ -1,3 +1,6 @@
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
 import BerryPy.TightBinding as tb
 import numpy as np
 from scipy import sparse

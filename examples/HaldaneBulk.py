@@ -1,3 +1,6 @@
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
 import numpy as np
 from math import cos,sin,pi,sqrt
 from cmath import exp
@@ -129,7 +132,7 @@ def SSH(v,w):
     InterCell = [[1,0,w,(1,)],
                  [0,1,w,(-1,)]]
     LatticeVec = [[1]]
-    return TightBoundingModel(dim,2,LatticeVec,InCell,InterCell)
+    return TightBindingModel(dim,2,LatticeVec,InCell,InterCell)
 
 def HaldaneChern(bs:BS.BerrySolver):
     N_grid = 20

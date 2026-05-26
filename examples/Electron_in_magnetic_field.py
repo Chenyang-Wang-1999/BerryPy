@@ -1,4 +1,7 @@
 # main part of BerryPy
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
 from BerryPy import BerrySolver as BS
 from BerryPy.MatrixSolver import MatrixSolver
 

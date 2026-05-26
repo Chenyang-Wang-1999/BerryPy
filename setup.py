@@ -7,17 +7,17 @@ import site
 import shutil
 import stat
 
+# Use script location to resolve paths, so setup.py works from any CWD
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+SRC_BERRYPY = os.path.join(SCRIPT_DIR, "src", "BerryPy")
+
 argv = []
 for arg in sys.argv:
     if(arg[0] == '-'):
         argv.append(arg)
 
-WITHOUT_BINARY = False
-for arg in argv:
-    if(arg == '--without-binary'):
-        WITHOUT_BINARY = True        
-    else:
-        print("Warning: ignore argument %s"%(arg))
+WITHOUT_BINARY = True   # Run-from-binary is not supported
+
 try:
     import numpy
 except:
@@ -33,7 +33,7 @@ try:
 except:
     os.system("pip3 install datetime -i https://pypi.tuna.tsinghua.edu.cn/simple some-package")
 
-fflags = open('src/BerryPy/flags.py','w')
+fflags = open(os.path.join(SRC_BERRYPY, 'flags.py'), 'w')
 try:
     import sympy
     print("HAVE_SYMPY = True",file=fflags)
@@ -65,17 +65,9 @@ site_packages = site.getusersitepackages()
 # site_packages = site.getsitepackages()[0]
 print("site_packages = r'%s'"%(site_packages),file=fflags)
 
-if(not WITHOUT_BINARY):
-    if(sys.platform == 'linux'):
-        try:
-            shutil.copyfile("GBZ_calculation_from_file","%s/GBZ_calculation_from_file"%(exec_path))
-            st = os.stat("%s/GBZ_calculation_from_file"%(exec_path))
-            os.chmod("%s/GBZ_calculation_from_file"%(exec_path),0o777)
-        except:
-            print("Warning: Binary files are not installed!")
-            WITHOUT_BINARY = True
 print("WITHOUT_BINARY = ",WITHOUT_BINARY,file=fflags)
 
 fflags.close()
 
-shutil.copytree("src/BerryPy","%s/BerryPy"%(site_packages),dirs_exist_ok=True)
+print("BerryPy is installed to %s/BerryPy"%(site_packages))
+shutil.copytree(SRC_BERRYPY, os.path.join(site_packages, "BerryPy"), dirs_exist_ok=True)

@@ -1,3 +1,6 @@
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
 from BerryPy import TightBinding
 import matplotlib.pyplot as plt
 from scipy import linalg as LA
