@@ -101,6 +101,8 @@ def Haldane_model_supercell(h0:TightBindingModel):
          [0, N]]
         , dtype=int
     )
+    if not os.path.exists("data"):
+        os.mkdir("data")
     h_super = h0.get_supercell(coord_list, new_lattice_vec)
     h_super.print_all_coordinates("data/h_super.txt")
     h_super_1d = h_super.truncate(1)
@@ -117,8 +119,8 @@ def Haldane_model_supercell(h0:TightBindingModel):
                                             eliminate=[((1,-1),0),((0,1),1)])
     # h_super = h_rect.get_supercell()
     
-    # plt.plot(np.real(beta), np.imag(beta), '.')
-    # plt.show()
+    plt.plot(np.real(beta), np.imag(beta), '.')
+    plt.show()
     
 
 def SSH(v,w):

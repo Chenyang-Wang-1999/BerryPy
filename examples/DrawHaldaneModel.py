@@ -1,3 +1,5 @@
+''' Warning: this example got something wrong!'''
+
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
@@ -8,6 +10,8 @@ import BerryPy as BP
 from BerryPy import TightBinding as TB
 from TikzPy import DrawLattice
 
+if not os.path.exists("./Pictures"):
+    os.mkdir("Pictures")
 # style = r'\tiny '
 style = ''
 def Haldane_Hamiltonian(t1,t2,phi,M=0,a = 1/sqrt(3)):
@@ -140,7 +144,7 @@ def SuperCellType5():
     H_super = H_Rect.get_supercell(NewCoords, NewLatticeVec)
     # print(H_super.SiteCoord)
     SiteCoord_Cart = [H_super.lattice2cart(H_super.SiteCoord[i]) for i in range(H_super.SiteNum)]
-    DrawLattice(SiteCoord_Cart, H_super.InCell, tex_name="Bearded_unitcell.tex", N_site=4,N_color = 2, directory='./Pictures/')
+    DrawLattice(SiteCoord_Cart, H_super.InCell, tex_name="Bearded_unitcell.tex", N_site=4, directory='./Pictures/')
 
 def SuperCellType6():
     H0 = Haldane_Hamiltonian(1, 1 / 3, pi / 2, a=1)
@@ -160,14 +164,14 @@ def SuperCellType6():
     H_super = H_Rect.get_supercell(NewCoords, NewLatticeVec)
     H_trun = H_super.truncate(1)
     SiteCoord_Cart = [H_super.lattice2cart(H_super.SiteCoord[i]) for i in range(H_super.SiteNum)]
-    DrawLattice(SiteCoord_Cart, H_super.InCell, tex_name="Square_zigzag_unitcell.tex", N_site=4,N_color=2,
+    DrawLattice(SiteCoord_Cart, H_super.InCell, tex_name="Square_zigzag_unitcell.tex", N_site=4,
                 font_size=style,directory='./Pictures/')
 
     # print(H_super.SiteCoord)
     H_trun_super = H_super.get_supercell([(j,0) for j in range(N)], [[N,0],
                                                                      [0,1]])
     SiteCoord_Cart = [H_trun_super.lattice2cart(H_trun_super.SiteCoord[i]) for i in range(H_trun_super.SiteNum)]
-    DrawLattice(SiteCoord_Cart, H_trun_super.InCell, tex_name="Square_zigzag.tex", N_site=4,N_color=2, font_size=style
+    DrawLattice(SiteCoord_Cart, H_trun_super.InCell, tex_name="Square_zigzag.tex", N_site=4, font_size=style
                 ,directory='./Pictures/')
 
 def SuperCellType7():
@@ -189,7 +193,7 @@ def SuperCellType7():
     H_trun = H_super.truncate(0)
     SiteCoord_Cart = [H_super.lattice2cart(H_super.SiteCoord[i]) for i in range(H_super.SiteNum)]
     SiteCoord_Cart = [(p[1],-p[0]) for p in SiteCoord_Cart]
-    DrawLattice(SiteCoord_Cart, H_super.InCell, tex_name="Square_armchair_unitcell.tex", N_site=4,N_color=2,
+    DrawLattice(SiteCoord_Cart, H_super.InCell, tex_name="Square_armchair_unitcell.tex", N_site=4,
                 font_size=style, directory='./Pictures/')
 
     # print(H_super.SiteCoord)
@@ -197,7 +201,7 @@ def SuperCellType7():
                                                                     [0,N]])
     SiteCoord_Cart = [H_trun_super.lattice2cart(H_trun_super.SiteCoord[i]) for i in range(H_trun_super.SiteNum)]
     SiteCoord_Cart = [(p[1], -p[0]) for p in SiteCoord_Cart]
-    DrawLattice(SiteCoord_Cart, H_trun_super.InCell, tex_name="Square_armchair.tex", N_site=4,N_color=2,
+    DrawLattice(SiteCoord_Cart, H_trun_super.InCell, tex_name="Square_armchair.tex", N_site=4,
                 font_size=style, directory='./Pictures/')
 
 

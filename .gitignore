@@ -1,5 +1,6 @@
 __pycache__/
 BerryPy/__pycache__/
-data/
+data
 src/BerryPy/flags.py
 test/*.txt
+Pictures
